@@ -1,0 +1,122 @@
+// Prisma schema for AI Personal Finance Agent
+// Citation backbone: every derived row stores method + rationale + sourceTxnIds (jsonb).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  items       Item[]
+  categories  Category[]
+  transactions Transaction[]
+  bills       Bill[]
+  forecasts   ForecastPoint[]
+}
+
+model Item {
+  id                String   @id @default(cuid())
+  userId            String
+  plaidAccessToken  String // AES-256-GCM encrypted at rest
+  plaidItemId       String   @unique
+  institutionName   String?
+  cursor            String?  // Plaid /transactions/sync cursor
+  createdAt         DateTime @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accounts  Account[]
+
+  @@index([userId])
+}
+
+model Account {
+  id            String   @id @default(cuid())
+  itemId        String
+  plaidAccountId String  @unique
+  name          String
+  subtype       String?
+  mask          String?
+  currentBalance Float?
+
+  item        Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@index([itemId])
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  kind      String   // "income" | "expense" | "transfer"
+  color     String   @default("#64748b")
+  isSystem  Boolean  @default(false)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model Transaction {
+  id              String   @id @default(cuid())
+  userId          String
+  accountId       String
+  plaidTxnId      String   @unique
+  date            DateTime
+  name            String
+  merchantName    String?
+  amount          Float    // positive = outflow (expense), negative = inflow (income) per Plaid sign convention
+  pending         Boolean  @default(false)
+  plaidCategory   Json?
+  categoryId      String?
+  method          String?  // "rule" | "model" | "seed"
+  rationale       String?  // human-readable reason for the categorization
+  sourceConfidence Float?
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  category  Category? @relation(fields: [categoryId], references: [id])
+
+  @@index([userId, date])
+  @@index([userId, categoryId])
+}
+
+model Bill {
+  id               String   @id @default(cuid())
+  userId           String
+  merchantName     String
+  typicalAmount    Float
+  periodicity      String   // "weekly" | "monthly" | "quarterly" | "unknown"
+  nextExpectedDate DateTime?
+  method           String   // "rule" | "seed"
+  rationale        String
+  sourceTxnIds     Json     // array of originating transaction ids (CITATION)
+  lastSeen         DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ForecastPoint {
+  id               String   @id @default(cuid())
+  userId           String
+  date             DateTime
+  projectedBalance Float
+  method           String   // "rule" | "seed"
+  rationale        String
+  sourceTxnIds     Json     // array of supporting transaction ids (CITATION)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
