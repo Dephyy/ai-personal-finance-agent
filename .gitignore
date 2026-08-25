@@ -38,6 +38,19 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
+# local Postgres data cluster + logs (user-space pgdata, not the app)
+/pgdata/
+pg_start.log
+*.log
+
+# test / QA artifacts
+qa_c.txt
+qa2_c.txt
+nul
+
+# hermes agent workspace
+/.hermes/
+
 # vercel
 .vercel
 

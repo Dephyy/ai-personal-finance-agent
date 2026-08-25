@@ -1,4 +1,4 @@
-import { Configuration, PlaidApi, PlaidEnvironments } from "plaid";
+import { Configuration, PlaidApi, PlaidEnvironments, Products, CountryCode } from "plaid";
 
 // Configured Plaid client. Uses Sandbox by default (free, no real bank).
 // Returns null if credentials are not configured so the app can run on seed data only.
@@ -18,3 +18,5 @@ export function getPlaidClient(): PlaidApi | null {
 export function plaidConfigured(): boolean {
   return Boolean(process.env.PLAID_CLIENT_ID && process.env.PLAID_SECRET);
 }
+
+export { Products, CountryCode };

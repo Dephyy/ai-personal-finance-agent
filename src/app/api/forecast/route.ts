@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { getDemoUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { forecastCashFlow } from "@/lib/forecast";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const user = await getDemoUser();
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   let horizon = 60;
   try {
     const b = await req.json();
@@ -18,7 +19,8 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  const user = await getDemoUser();
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const res = await forecastCashFlow(user.id, 60);
   return NextResponse.json(res);
 }

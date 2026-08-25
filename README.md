@@ -106,7 +106,6 @@ npm run lint       # eslint
 
 ## Notes
 
-- Demo auth is a single hard-coded user (`DEMO_USER_EMAIL`). **Add real auth before any deployment.**
 - Plaid access tokens are encrypted at rest (AES-256-GCM) via `PLAID_TOKEN_KEY`.
 - The forecast uses a trailing-average baseline; swap in a learned model later if desired.
 - The UI motion is intentionally restrained (no bounce/glow). Reduced-motion users get instant rendering.

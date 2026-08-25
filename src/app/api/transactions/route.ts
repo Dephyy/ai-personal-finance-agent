@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { getDemoUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  const user = await getDemoUser();
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { searchParams } = new URL(req.url);
   const category = searchParams.get("category");
   const where: Prisma.TransactionWhereInput = { userId: user.id };

@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { getDemoUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { categorizeTransactions } from "@/lib/categorize";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const user = await getDemoUser();
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   let body: { onlyUncategorized?: boolean; txnIds?: string[] } = {};
   try {
     body = (await req.json()) as { onlyUncategorized?: boolean; txnIds?: string[] };

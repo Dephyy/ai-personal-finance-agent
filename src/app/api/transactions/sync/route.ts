@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDemoUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { syncFromPlaid } from "@/lib/sync";
 import { categorizeTransactions } from "@/lib/categorize";
 import { detectBills } from "@/lib/bills";
@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 
 // One-shot pipeline: sync -> categorize -> detect bills -> forecast.
 export async function POST() {
-  const user = await getDemoUser();
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const sync = await syncFromPlaid(user.id);
   await categorizeTransactions(user.id, { onlyUncategorized: true });
   await detectBills(user.id);

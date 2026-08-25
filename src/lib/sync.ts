@@ -26,6 +26,8 @@ export async function syncFromPlaid(userId: string): Promise<SyncResult> {
 
   for (const item of items) {
     const accessToken = decryptSafe(item.plaidAccessToken);
+    // skip items without a real Plaid token (e.g. the seed placeholder)
+    if (!/^access-(sandbox|development|production)-/.test(accessToken)) continue;
     let cursor: string | null = item.cursor;
     let hasMore = true;
     while (hasMore) {
